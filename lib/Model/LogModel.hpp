@@ -16,7 +16,7 @@
 
 // ── Бинарный логгер на SD-карту ──────────────────────────────
 
-enum LogType : uint8_t { LOG_IMU = 0x01, LOG_CAN = 0x02, LOG_GPS = 0x03 };
+enum LogType : uint8_t { LOG_IMU = 0x01, LOG_CAN = 0x02, LOG_GPS = 0x03, LOG_DELTA = 0x04 };
 
 #pragma pack(push, 1)
 
@@ -39,6 +39,7 @@ struct LogEntry {
         struct { float ax, ay, az, gx, gy, gz, yaw; } imu;
         struct { float speed_kmh; } can;
         struct { double lat, lon; } gps;
+        struct { uint64_t time_from_us, time_to_us; float dx_m, dy_m, yaw; } delta;
     };
 };
 
@@ -171,6 +172,17 @@ struct LogModel : IModel {
             e.type = LOG_GPS;
             e.timestamp_us = static_cast<uint64_t>(esp_timer_get_time());
             e.gps = { g.lat, g.lon };
+            enqueue(e);
+        }
+    }
+
+    void onDelta(const DeltaS& d) override
+    {
+        if (isReady()) {
+            LogEntry e {};
+            e.type = LOG_DELTA;
+            e.timestamp_us = d.time_to_us;
+            e.delta = { d.time_from_us, d.time_to_us, d.dx_m, d.dy_m, d.yaw };
             enqueue(e);
         }
     }

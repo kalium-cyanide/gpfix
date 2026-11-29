@@ -10,6 +10,7 @@ struct IModel {
     virtual DeltaS update(const IMUData& imu, float yaw) = 0;
     virtual void   onSpeed(const SpeedData& speed) = 0;
     virtual void   onGPS(const GPSData& gps) = 0;
+    virtual void   onDelta(const DeltaS& /*delta*/) {}
 };
 
 // ── Композитная модель (дублирует события в две модели) ───────
@@ -24,7 +25,9 @@ struct CompositeModel : IModel {
     DeltaS update(const IMUData& imu, float yaw) override
     {
         if (secondary) secondary->update(imu, yaw);
-        return primary ? primary->update(imu, yaw) : DeltaS {};
+        DeltaS ds = primary ? primary->update(imu, yaw) : DeltaS {};
+        if (secondary) secondary->onDelta(ds);
+        return ds;
     }
 
     void onSpeed(const SpeedData& speed) override
