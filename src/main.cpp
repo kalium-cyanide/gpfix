@@ -174,7 +174,7 @@ void setup()
 
     // ── Модели ───────────────────────────────────────────────
     auto* eskf_model = new BicycleESKF(device.getModelParams());
-    auto* log_model  = new LogModel();
+    auto* log_model = new LogModel();
     global_log = log_model;
 
     if constexpr (SDConfig::ENABLED) {

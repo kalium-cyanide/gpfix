@@ -68,7 +68,7 @@ struct BikeConfig {
 };
 
 struct SDConfig {
-    config__ bool     ENABLED        = false;  // false, если модуль SD-карты не распаян
+    config__ bool     ENABLED        = true;
     config__ uint32_t SPI_FREQ       = 20000000;
     config__ uint32_t QUEUE_SIZE     = 512;
     config__ uint32_t WRITE_BATCH    = 32;
